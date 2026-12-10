@@ -144,6 +144,9 @@ class ControlsHandler
   @:noCompletion
   static function get_hasExternalInputDevice():Bool
   {
+    #if switch
+    return nx.NXMain.IS_DOCKED || !ControlsHandler.lastInputTouch;
+    #end
     var gamepads:Bool = FlxG.gamepads.numActiveGamepads > 0;
     var keyboards:Bool = #if android KeyboardUtil.keyboardConnected #elseif ios KeyboardUtil.isKeyboardConnected() #else false #end;
     var chromebook:Bool = #if android extension.androidtools.Tools.isChromebook() #else false #end;
