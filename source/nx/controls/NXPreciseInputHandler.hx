@@ -2,24 +2,30 @@ package nx.controls;
 
 #if switch
 import haxe.Int64;
+import flixel.input.gamepad.FlxGamepadInputID;
+import funkin.PlayerSettings;
 import funkin.input.PreciseInputManager;
 import funkin.play.notes.NoteDirection;
 import nx.NXMain;
 import nx.controls.NXControlButton;
 
+/**
+ * Reads the note buttons straight from the Switch controller (precise timing), using the player's gamepad bindings
+ * from Options > Controls, so a remapped button works in songs. The bindings are read again after they are saved.
+ */
 class NXPreciseInputHandler
 {
   public var onButtonPressed:Null<(NoteDirection, Int64, Int) -> Void> = null;
   public var onButtonReleased:Null<(NoteDirection, Int64, Int) -> Void> = null;
 
-  private var _prevDpadUp:Bool = false;
-  private var _prevDpadDown:Bool = false;
-  private var _prevDpadLeft:Bool = false;
-  private var _prevDpadRight:Bool = false;
-  private var _prevY:Bool = false;
-  private var _prevA:Bool = false;
-  private var _prevX:Bool = false;
-  private var _prevB:Bool = false;
+  /** Set when the controls are saved, so the next update reads the new bindings. */
+  public static var bindingsDirty:Bool = true;
+
+  static final DIRECTIONS:Array<NoteDirection> = [NoteDirection.LEFT, NoteDirection.DOWN, NoteDirection.UP, NoteDirection.RIGHT];
+
+  var _buttons:Array<NXControlButton> = [];
+  var _directions:Array<NoteDirection> = [];
+  var _prev:Array<Bool> = [];
 
   public function new() {}
 
@@ -32,45 +38,84 @@ class NXPreciseInputHandler
     var controller = NXMain.nxController;
     if (controller == null) return;
 
+    if (bindingsDirty) refreshBindings();
+
     var timestamp = getCurrentTimestamp();
 
-    checkButton(controller, UP, NoteDirection.UP, _prevDpadUp, timestamp, 0);
-    checkButton(controller, DOWN, NoteDirection.DOWN, _prevDpadDown, timestamp, 1);
-    checkButton(controller, LEFT, NoteDirection.LEFT, _prevDpadLeft, timestamp, 2);
-    checkButton(controller, RIGHT, NoteDirection.RIGHT, _prevDpadRight, timestamp, 3);
-    checkButton(controller, X, NoteDirection.UP, _prevY, timestamp, 4);
-    checkButton(controller, B, NoteDirection.DOWN, _prevA, timestamp, 5);
-    checkButton(controller, Y, NoteDirection.LEFT, _prevX, timestamp, 6);
-    checkButton(controller, A, NoteDirection.RIGHT, _prevB, timestamp, 7);
-
-    _prevDpadUp = controller.isPressed(UP);
-    _prevDpadDown = controller.isPressed(DOWN);
-    _prevDpadLeft = controller.isPressed(LEFT);
-    _prevDpadRight = controller.isPressed(RIGHT);
-    _prevY = controller.isPressed(X);
-    _prevA = controller.isPressed(B);
-    _prevX = controller.isPressed(Y);
-    _prevB = controller.isPressed(A);
+    for (i in 0..._buttons.length)
+    {
+      var current = controller.isPressed(_buttons[i]);
+      if (current && !_prev[i])
+      {
+        if (onButtonPressed != null) onButtonPressed(_directions[i], timestamp, i);
+      }
+      else if (!current && _prev[i])
+      {
+        if (onButtonReleased != null) onButtonReleased(_directions[i], timestamp, i);
+      }
+      _prev[i] = current;
+    }
   }
 
-  private function checkButton(controller:NXController, button:NXControlButton, direction:NoteDirection, prevState:Bool, timestamp:Int64, buttonCode:Int):Void
+  function refreshBindings():Void
   {
-    var currentState = controller.isPressed(button);
+    var controls = PlayerSettings.player1?.controls;
+    if (controls == null) return;
+    bindingsDirty = false;
 
-    if (currentState && !prevState)
+    var buttons:Array<NXControlButton> = [];
+    var directions:Array<NoteDirection> = [];
+    for (direction in DIRECTIONS)
     {
-      if (onButtonPressed != null)
+      for (id in PreciseInputManager.getButtonsForDirection(controls, direction))
       {
-        onButtonPressed(direction, timestamp, buttonCode);
+        var button = toNXButton(id);
+        if (button == null) continue;
+        buttons.push(button);
+        directions.push(direction);
       }
     }
-    else if (!currentState && prevState)
+
+    // Release anything held under the old bindings so no note stays pressed.
+    if (onButtonReleased != null)
     {
-      if (onButtonReleased != null)
-      {
-        onButtonReleased(direction, timestamp, buttonCode);
-      }
+      var timestamp = getCurrentTimestamp();
+      for (i in 0..._buttons.length)
+        if (_prev[i]) onButtonReleased(_directions[i], timestamp, i);
     }
+
+    _buttons = buttons;
+    _directions = directions;
+    _prev = [for (_ in buttons) false];
+  }
+
+  /**
+   * FlxGamepadInputID (as saved by the controls menu) to the physical Switch button. The face buttons follow the
+   * port's SDL mapping, where the right face button (A) is reported as FlxGamepadInputID.B, and so on.
+   * The sticks are left out, as before: they would hit notes by drifting.
+   */
+  static function toNXButton(id:FlxGamepadInputID):Null<NXControlButton>
+  {
+    return switch (id)
+    {
+      case FlxGamepadInputID.A: NXControlButton.B;
+      case FlxGamepadInputID.B: NXControlButton.A;
+      case FlxGamepadInputID.X: NXControlButton.Y;
+      case FlxGamepadInputID.Y: NXControlButton.X;
+      case FlxGamepadInputID.DPAD_UP: NXControlButton.UP;
+      case FlxGamepadInputID.DPAD_DOWN: NXControlButton.DOWN;
+      case FlxGamepadInputID.DPAD_LEFT: NXControlButton.LEFT;
+      case FlxGamepadInputID.DPAD_RIGHT: NXControlButton.RIGHT;
+      case FlxGamepadInputID.LEFT_SHOULDER: NXControlButton.L;
+      case FlxGamepadInputID.RIGHT_SHOULDER: NXControlButton.R;
+      case FlxGamepadInputID.LEFT_TRIGGER: NXControlButton.ZL;
+      case FlxGamepadInputID.RIGHT_TRIGGER: NXControlButton.ZR;
+      case FlxGamepadInputID.LEFT_STICK_CLICK: NXControlButton.STICK_L;
+      case FlxGamepadInputID.RIGHT_STICK_CLICK: NXControlButton.STICK_R;
+      case FlxGamepadInputID.START: NXControlButton.PLUS;
+      case FlxGamepadInputID.BACK: NXControlButton.MINUS;
+      default: null;
+    };
   }
 
   private static function getCurrentTimestamp():Int64

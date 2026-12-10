@@ -164,6 +164,9 @@ class PlayerSettings
    */
   public function saveControls():Void
   {
+    #if switch
+    nx.controls.NXPreciseInputHandler.bindingsDirty = true;
+    #end
     var keyData = controls.createSaveData(Keys);
     if (keyData != null)
     {
