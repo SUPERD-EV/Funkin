@@ -10,6 +10,27 @@ The `.nro` contains **no game assets**. On first launch it downloads the officia
 
 > This project is not affiliated with The Funkin' Crew Inc. or Nintendo. Friday Night Funkin' is © The Funkin' Crew Inc.; its art, music and charts are proprietary and are never redistributed by this project.
 
+## This fork: the mobile version's controls (branch `mobile-mods`)
+
+This fork builds the Switch port with the **mobile version's controls**, so mods made for FNF V-Slice on phones work on the Switch the same way as on a phone.
+
+The mobile and PC versions are the same V-Slice code; the official build turns the mobile parts on with compile flags. Here they are on for Switch too:
+
+- **Touch controls** (`FEATURE_TOUCH_CONTROLS`): the hitbox in songs, the back and options buttons, touch menus, Freeplay and Character Select by touch, the mobile options menu.
+- **Ghost tapping** (`FEATURE_GHOST_TAPPING`), as on mobile.
+- Every compile-time `mobile` check in the game code also accepts `FEATURE_TOUCH_CONTROLS`, so the mobile UI compiles on Switch. Phone services stay off (ads, in-app purchases, store review, age signals, web view, gyroscope).
+
+How it plays:
+
+| Mode | Controls |
+| --- | --- |
+| Handheld | Touch and buttons both work all the time. Songs always get the touch hitbox and buttons keep working beside it. Menus follow the last input: a touch switches to touch, a button or a stick tilt (past half way, so stick drift does not switch) back to buttons. |
+| Docked | Buttons only (no touch screen). |
+
+The Switch's own controllers are always connected, so the official rule ("touch controls only when no gamepad is connected") would never show them; `ControlsHandler` has a Switch rule instead.
+
+Building is the same as below. The changes are in `project.hxp`, `source/funkin/mobile/input/ControlsHandler.hx` and the `#if mobile` checks under `source/funkin/`. Mods go in `/switch/Friday-Night-Funkin/mods/` as usual.
+
 ---
 
 ## Contents
