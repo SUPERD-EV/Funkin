@@ -176,7 +176,7 @@ class OptionsMenu extends Page<OptionsMenuPageName>
     add(items = new TextMenuList());
 
     createItem('PREFERENCES', function() codex.switchPage(Preferences));
-    #if (mobile || FEATURE_TOUCH_CONTROLS)
+    #if ((mobile || FEATURE_TOUCH_CONTROLS) && !switch)
     if (ControlsHandler.hasExternalInputDevice)
     #end
     createItem('CONTROLS', function() codex.switchPage(Controls));
