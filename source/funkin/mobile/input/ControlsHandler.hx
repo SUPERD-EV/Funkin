@@ -48,6 +48,9 @@ class ControlsHandler
     function doGamepad(gamepad:LimeGamepad)
     {
       gamepad.onButtonDown.add((_) -> lastInputTouch = false);
+      #if switch
+      gamepad.onAxisMove.add((_, value) -> if (Math.abs(value) > 0.5) lastInputTouch = false);
+      #end
     }
 
     for (gamepad in LimeGamepad.devices.values()) doGamepad(gamepad);
@@ -145,7 +148,7 @@ class ControlsHandler
   static function get_hasExternalInputDevice():Bool
   {
     #if switch
-    return nx.NXMain.IS_DOCKED || !ControlsHandler.lastInputTouch;
+    return nx.NXMain.IS_DOCKED;
     #end
     var gamepads:Bool = FlxG.gamepads.numActiveGamepads > 0;
     var keyboards:Bool = #if android KeyboardUtil.keyboardConnected #elseif ios KeyboardUtil.isKeyboardConnected() #else false #end;
@@ -157,6 +160,10 @@ class ControlsHandler
   @:noCompletion
   static function get_usingExternalInputDevice():Bool
   {
+    #if switch
+    if (funkin.util.TouchUtil.justPressed) lastInputTouch = true;
+    return nx.NXMain.IS_DOCKED || !lastInputTouch;
+    #end
     return ControlsHandler.hasExternalInputDevice && !ControlsHandler.lastInputTouch;
   }
 }
