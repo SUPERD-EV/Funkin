@@ -148,7 +148,7 @@ class InitState extends FlxState
       funkin.external.apple.AudioSession.initialize();
       #end
 
-      #if mobile
+      #if (mobile || FEATURE_TOUCH_CONTROLS)
       // Setup Mobile FNFC launcher.
       funkin.mobile.util.FNFCProvider.init();
       #end
@@ -169,7 +169,7 @@ class InitState extends FlxState
       // but that makes our soundtray not show up on init if we have the game muted.
       // We set it to active so it at least calls it's update function once (see FlxGame.onEnterFrame(), it's called there)
       // and also see FunkinSoundTray.update() to see what we do and how we check if we are muted or not
-      #if !mobile
+      #if !(mobile || FEATURE_TOUCH_CONTROLS)
       FlxG.game.soundTray.active = true;
       #end
 
@@ -278,11 +278,11 @@ class InitState extends FlxState
       funkin.util.plugins.EvacuateDebugPlugin.initialize();
       funkin.util.plugins.ForceCrashPlugin.initialize();
       funkin.util.plugins.ReloadAssetsDebugPlugin.initialize();
-      #if !mobile
+      #if !(mobile || FEATURE_TOUCH_CONTROLS)
       funkin.util.plugins.VolumePlugin.initialize();
       #end
       funkin.util.plugins.WatchPlugin.initialize();
-      #if mobile
+      #if (mobile || FEATURE_TOUCH_CONTROLS)
       funkin.util.plugins.TouchPointerPlugin.initialize();
       funkin.mobile.input.ControlsHandler.initInputTrackers();
       #end
@@ -342,7 +342,7 @@ class InitState extends FlxState
 
   function onGainFocus():Void
   {
-    #if !mobile
+    #if !(mobile || FEATURE_TOUCH_CONTROLS)
     if (Preferences.unlockedFramerate)
     {
       FlxG.updateFramerate = 0;
@@ -478,7 +478,7 @@ class InitState extends FlxState
     }
     else
     {
-      #if mobile
+      #if (mobile || FEATURE_TOUCH_CONTROLS)
       funkin.mobile.util.FNFCProvider.onFNFCOpen.add(function(fnfcFile:String)
       {
         flixel.tweens.FlxTween.globalManager.clear();
@@ -679,7 +679,7 @@ class InitState extends FlxState
     // Adds an additional Close Debugger button.
     // This big obnoxious white button is for MOBILE, so that you can press it
     // easily with your finger when debug bullshit pops up during testing lol!
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     FlxG.debugger.addButton(LEFT, new BitmapData(200, 200), function()
     {
       FlxG.debugger.visible = false;

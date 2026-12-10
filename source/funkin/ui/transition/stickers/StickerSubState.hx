@@ -113,7 +113,7 @@ class StickerSubState extends MusicBeatSubState
     }
     else
     {
-      #if !mobile
+      #if !(mobile || FEATURE_TOUCH_CONTROLS)
       // Re-enable autoPause if it was disabled
       FlxG.autoPause = Preferences.autoPause;
       #end

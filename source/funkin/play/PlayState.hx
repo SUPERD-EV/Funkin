@@ -69,7 +69,7 @@ import funkin.util.SerializerUtil;
 import funkin.util.HapticUtil;
 import funkin.util.GRhythmUtil;
 import haxe.Int64;
-#if mobile
+#if (mobile || FEATURE_TOUCH_CONTROLS)
 import funkin.util.TouchUtil;
 import funkin.mobile.ui.FunkinHitbox;
 import funkin.mobile.input.ControlsHandler;
@@ -666,7 +666,7 @@ class PlayState extends MusicBeatSubState
   var postSongWatchdogTimer:Float = 0.0;
   #end
 
-  #if mobile
+  #if (mobile || FEATURE_TOUCH_CONTROLS)
   /**
    * The pause button for the game, only appears in Mobile targets.
    */
@@ -856,7 +856,7 @@ class PlayState extends MusicBeatSubState
     comboPopUps = new PopUpStuff(noteStyle);
 
     // Pause sprites
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     pauseButton = FunkinSprite.createSparrow(0, 0, "pauseButton");
     pauseCircle = FunkinSprite.create(0, 0, 'pauseCircle');
     #end
@@ -882,7 +882,7 @@ class PlayState extends MusicBeatSubState
 
     if (!assertChartExists()) return;
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     // Force allowScreenTimeout to be disabled
     lime.system.System.allowScreenTimeout = false;
     #end
@@ -942,7 +942,7 @@ class PlayState extends MusicBeatSubState
     initStrumlines();
     initPopups();
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     if (!ControlsHandler.hasExternalInputDevice)
     {
       // Initialize the hitbox for mobile controls
@@ -994,7 +994,7 @@ class PlayState extends MusicBeatSubState
     startCountdown();
 
     // Create the pause button.
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     initPauseSprites();
     #end
 
@@ -1021,7 +1021,7 @@ class PlayState extends MusicBeatSubState
 
   public function togglePauseButton(visible:Bool = false):Void
   {
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     pauseCircle.alpha = visible ? 0.1 : 0;
     pauseButton.alpha = visible ? 1 : 0;
     #end
@@ -1358,7 +1358,7 @@ class PlayState extends MusicBeatSubState
     var pauseButtonCheck:Bool = false;
     var androidPause:Bool = false;
     // So the player wouldn't miss when pressing the pause button
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     pauseButtonCheck = TouchUtil.pressAction(pauseButton);
     #end
 
@@ -1399,7 +1399,7 @@ class PlayState extends MusicBeatSubState
     }
     #end
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     if (justUnpaused)
     {
       tweenPauseButtonIn();
@@ -1528,7 +1528,7 @@ class PlayState extends MusicBeatSubState
     // Moving notes into position is now done by Strumline.update().
     if (!isInCutscene) processNotes(elapsed);
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     if ((VideoCutscene.isPlaying() || isInCutscene) && !pauseButton.visible) pauseButton.visible = true;
     pauseCircle.visible = pauseButton.visible;
     #end
@@ -1616,7 +1616,7 @@ class PlayState extends MusicBeatSubState
 
   function preparePauseUI():Void
   {
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     FlxTween.cancelTweensOf(pauseButton);
     FlxTween.cancelTweensOf(pauseCircle);
     pauseButton.alpha = 0;
@@ -2290,7 +2290,7 @@ class PlayState extends MusicBeatSubState
     #end
     performCleanup();
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     // Syncing allowScreenTimeout with Preferences option.
     lime.system.System.allowScreenTimeout = Preferences.screenTimeout;
     #end
@@ -2360,7 +2360,7 @@ class PlayState extends MusicBeatSubState
      */
   function initHealthBar():Void
   {
-    final isDownscroll:Bool = #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
+    final isDownscroll:Bool = #if (mobile || FEATURE_TOUCH_CONTROLS) (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
       && !ControlsHandler.hasExternalInputDevice)
       || #end Preferences.downscroll;
 
@@ -2400,7 +2400,7 @@ class PlayState extends MusicBeatSubState
     // Create subtitles if they are enabled.
     if (Preferences.subtitles)
     {
-      final isDownscroll:Bool = #if mobile (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
+      final isDownscroll:Bool = #if (mobile || FEATURE_TOUCH_CONTROLS) (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows
         && !ControlsHandler.hasExternalInputDevice)
         || #end Preferences.downscroll;
 
@@ -2651,7 +2651,7 @@ class PlayState extends MusicBeatSubState
     opponentStrumline.zIndex = 1000;
     opponentStrumline.cameras = [camHUD];
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     if (Preferences.controlsScheme == FunkinHitboxControlSchemes.Arrows && !ControlsHandler.hasExternalInputDevice)
     {
       initNoteHitbox();
@@ -2665,7 +2665,7 @@ class PlayState extends MusicBeatSubState
   /**
      * Configures the position of strumline for the default control scheme
      */
-  #if mobile
+  #if (mobile || FEATURE_TOUCH_CONTROLS)
   function initNoteHitbox()
   {
     final amplification:Float = (FlxG.width / FlxG.height) / (FlxG.initialWidth / FlxG.initialHeight);
@@ -3087,7 +3087,7 @@ class PlayState extends MusicBeatSubState
   {
     startingSong = false;
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     if (hitbox != null) hitbox.visible = true;
     #end
 
@@ -4091,14 +4091,14 @@ class PlayState extends MusicBeatSubState
     androidPause = FlxG.android.justPressed.BACK;
     #end
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     pauseButtonCheck = TouchUtil.overlapsComplex(pauseButton);
     #end
 
     if (currentConversation != null)
     {
       // Pause/unpause may conflict with advancing the conversation!
-      if ((controls.CUTSCENE_ADVANCE #if mobile || (!pauseButtonCheck && TouchUtil.justPressed) #end) && !justUnpaused)
+      if ((controls.CUTSCENE_ADVANCE #if (mobile || FEATURE_TOUCH_CONTROLS) || (!pauseButtonCheck && TouchUtil.justPressed) #end) && !justUnpaused)
       {
         currentConversation.advanceConversation();
       }
@@ -4145,7 +4145,7 @@ class PlayState extends MusicBeatSubState
     // Prevent ghost misses while the song is ending.
     disableKeys = true;
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     // Hide the buttons while the song is ending.
     if (hitbox != null) hitbox.visible = false;
     pauseButton.visible = false;

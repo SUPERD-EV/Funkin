@@ -155,7 +155,7 @@ class FullScreenScaleMode extends flixel.system.scaleModes.BaseScaleMode
 
     updateGameSize(FlxG.width, FlxG.height);
     updateDeviceSize(Width, Height);
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     updateDeviceNotch(funkin.mobile.util.ScreenUtil.getNotchRect());
     #end
     updateScaleOffset();
@@ -195,7 +195,7 @@ class FullScreenScaleMode extends flixel.system.scaleModes.BaseScaleMode
     updateGameSize(Width, Height);
     updateDeviceSize(Width, Height);
     updateDeviceCutout(Width, Height);
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     updateDeviceNotch(funkin.mobile.util.ScreenUtil.getNotchRect());
     #end
     updateScaleOffset();
@@ -386,7 +386,7 @@ class FullScreenScaleMode extends flixel.system.scaleModes.BaseScaleMode
     }
   }
 
-  #if mobile
+  #if (mobile || FEATURE_TOUCH_CONTROLS)
   private function updateDeviceNotch(notch:openfl.geom.Rectangle):Void
   {
     notchPosition.set(enabled ? notch.x : 0, enabled ? notch.y : 0);

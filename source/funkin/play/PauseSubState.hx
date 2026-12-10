@@ -184,7 +184,7 @@ class PauseSubState extends MusicBeatSubState
   // Graphics Variables
   // ===============
 
-  #if mobile
+  #if (mobile || FEATURE_TOUCH_CONTROLS)
   /**
    * The pause button for the game, only appears in Mobile targets. Shows up breifly to finish the pause animation.
    */
@@ -413,7 +413,7 @@ class PauseSubState extends MusicBeatSubState
     background.updateHitbox();
     add(background);
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     pauseButton = FunkinSprite.createSparrow(0, 0, 'pauseButton');
     pauseButton.animation.addByIndices('idle', 'pause', [0], '', 24, false);
     pauseButton.animation.addByIndices('hold', 'pause', [5], '', 24, false);
@@ -473,7 +473,7 @@ class PauseSubState extends MusicBeatSubState
     add(metadata);
 
     var metadataSong:FlxText = new FlxText(20,
-      #if mobile (PlayState.instance?.isPracticeMode ?? false) ? camera.height - 185 : camera.height - 155 #else 15 #end,
+      #if (mobile || FEATURE_TOUCH_CONTROLS) (PlayState.instance?.isPracticeMode ?? false) ? camera.height - 185 : camera.height - 155 #else 15 #end,
       camera.width - Math.max(40, funkin.ui.FullScreenScaleMode.gameNotchSize.x), 'Song Name');
     metadataSong.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, FlxTextAlign.RIGHT);
     if (PlayState.instance?.currentChart != null)
@@ -529,7 +529,7 @@ class PauseSubState extends MusicBeatSubState
     offsetText.y = FlxG.height - (offsetText.height + offsetText.height + 40);
     offsetTextInfo.y = offsetText.y + offsetText.height + 4;
 
-    #if !mobile
+    #if !(mobile || FEATURE_TOUCH_CONTROLS)
     metadata.add(offsetText);
     metadata.add(offsetTextInfo);
     #end
@@ -611,7 +611,7 @@ class PauseSubState extends MusicBeatSubState
   {
     FlxTween.tween(background, {alpha: 0.6}, 0.8, {ease: FlxEase.quartOut});
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     HapticUtil.vibrate(0, 0.05, 0.5);
 
     pauseButton.animation.play('confirm');
@@ -641,7 +641,7 @@ class PauseSubState extends MusicBeatSubState
     var delay:Float = 0.1;
     for (child in metadata.members)
     {
-      FlxTween.tween(child, {alpha: 1, y: #if mobile child.y - 5 #else child.y + 5 #end}, 1.8, {ease: FlxEase.quartOut, startDelay: delay});
+      FlxTween.tween(child, {alpha: 1, y: #if (mobile || FEATURE_TOUCH_CONTROLS) child.y - 5 #else child.y + 5 #end}, 1.8, {ease: FlxEase.quartOut, startDelay: delay});
       delay += 0.1;
     }
   }
@@ -651,7 +651,7 @@ class PauseSubState extends MusicBeatSubState
   // ===============
   var fastOffset:Bool = false;
   var lastOffsetPress:Float = 0;
-  #if !mobile
+  #if !(mobile || FEATURE_TOUCH_CONTROLS)
   var offset:Float = Preferences.globalOffset ?? 0;
   #end
 
@@ -736,7 +736,7 @@ class PauseSubState extends MusicBeatSubState
    */
   function handleModifyingOffsets():Bool
   {
-    #if !mobile
+    #if !(mobile || FEATURE_TOUCH_CONTROLS)
     if (FlxG.keys.pressed.SHIFT && (controls.UI_UP || controls.UI_DOWN))
     {
       lastOffsetPress += FlxG.elapsed;
@@ -827,7 +827,7 @@ class PauseSubState extends MusicBeatSubState
       // Set the transparency.
       text.alpha = isCurrent ? 1.0 : 0.6;
 
-      #if mobile
+      #if (mobile || FEATURE_TOUCH_CONTROLS)
       // Set the position.
       if (isCurrent && currentEntry != prevEntry)
       {
@@ -935,7 +935,7 @@ class PauseSubState extends MusicBeatSubState
       else
       {
         // Handle visible entries.
-        #if mobile
+        #if (mobile || FEATURE_TOUCH_CONTROLS)
         // var yPos:Float = (150 * entryIndex) + 100;
 
         // var yPos:Float = (140 * entryIndex) + 150;
@@ -989,7 +989,7 @@ class PauseSubState extends MusicBeatSubState
   {
     metadataPractice.visible = PlayState.instance?.isPracticeMode ?? false;
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     if (metadata.members[0].y != camera.height - 185 && metadataPractice.visible)
     {
       for (text in metadata)

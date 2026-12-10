@@ -148,7 +148,7 @@ class CreditsState extends MusicBeatState
     });
     FlxG.sound.music.fadeIn(6, 0, 0.8);
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     addBackButton(FlxG.width - 230, FlxG.height - 200, FlxColor.WHITE, exit, 0.7);
     #end
   }
@@ -266,7 +266,7 @@ class CreditsState extends MusicBeatState
     if (!scrollPaused)
     {
       // TODO: Replace with whatever the special note button is.
-      if (FlxG.keys.pressed.ENTER || FlxG.keys.pressed.SPACE #if mobile || TouchUtil.pressed && !TouchUtil.overlaps(backButton) #end)
+      if (FlxG.keys.pressed.ENTER || FlxG.keys.pressed.SPACE #if (mobile || FEATURE_TOUCH_CONTROLS) || TouchUtil.pressed && !TouchUtil.overlaps(backButton) #end)
       {
         // Move the whole group by the base scroll speed.
         creditsGroup.y -= CREDITS_SCROLL_FAST_SPEED * elapsed;

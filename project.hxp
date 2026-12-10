@@ -947,7 +947,8 @@ class Project extends HXProject
 
     // Should be true only on mobile builds.
     FEATURE_HAPTICS.apply(this, isMobile());
-    FEATURE_TOUCH_CONTROLS.apply(this, isMobile());
+    // Switch: touch controls as on mobile, so mods made for the mobile version (hitbox, touch input) work.
+    FEATURE_TOUCH_CONTROLS.apply(this, isMobile() || isSwitch());
 
     // Should be true only on mobile release builds. Remember you can add the flag manually for testing.
     FEATURE_MOBILE_ADVERTISEMENTS.apply(this, (isMobile() && isRelease()) && envConfig != null);
@@ -959,7 +960,8 @@ class Project extends HXProject
     // The coveted ghost tapping feature.
     // Essential on mobile but delayed on desktop.
     // Please send targeted harassment to PhantomArcade about this.
-    FEATURE_GHOST_TAPPING.apply(this, isMobile());
+    // Switch: ghost tapping as on mobile (the mobile version's gameplay and its mods expect it).
+    FEATURE_GHOST_TAPPING.apply(this, isMobile() || isSwitch());
 
     // Enable ASTC Compressed textures for mobile.
     // Since mobile is pretty memory safe (I'm looking at you Apple...) we need them BADLY to have the game run properly.

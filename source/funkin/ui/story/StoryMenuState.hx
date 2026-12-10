@@ -218,7 +218,7 @@ class StoryMenuState extends MusicBeatState
     DiscordClient.instance.setPresence({state: 'In the Menus', details: null});
     #end
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     addBackButton(FlxG.width - 230, FlxG.height - 170, FlxColor.WHITE, goBack, 0.7);
     #end
 
@@ -607,7 +607,7 @@ class StoryMenuState extends MusicBeatState
 
     new FlxTimer().start(1, function(tmr:FlxTimer)
     {
-      #if mobile
+      #if (mobile || FEATURE_TOUCH_CONTROLS)
       FlxTween.tween(backButton, {alpha: 0}, 0.2, {ease: FlxEase.quadOut});
       #end
 

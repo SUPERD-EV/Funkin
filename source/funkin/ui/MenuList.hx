@@ -43,7 +43,7 @@ class MenuTypedList<T:MenuListItem> extends FlxTypedGroup<T>
   public var busy:Bool = false;
 
   // bit awkward because BACK is also a menu control and this doesn't affect that
-  // #if mobile
+  // #if (mobile || FEATURE_TOUCH_CONTROLS)
 
   /** touchBuddy over here helps with the touch input! Because overlap for touch does not account for the graphic, only the hitbox.
    * And, `FlxG.pixelPerfectOverlap` uses two FlxSprites, so we can't use the `FlxTouch` object */

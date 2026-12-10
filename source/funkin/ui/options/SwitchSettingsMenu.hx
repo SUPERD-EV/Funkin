@@ -18,7 +18,7 @@ import funkin.ui.options.items.CheckboxPreferenceItem;
 import funkin.ui.options.items.EnumPreferenceItem;
 import funkin.ui.options.items.NumberPreferenceItem;
 import funkin.Preferences;
-#if mobile
+#if (mobile || FEATURE_TOUCH_CONTROLS)
 import funkin.mobile.ui.FunkinBackButton;
 #end
 

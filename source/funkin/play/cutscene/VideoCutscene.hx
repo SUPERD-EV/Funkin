@@ -150,7 +150,7 @@ class VideoCutscene
 
     VideoCutscene.cutsceneType = cutsceneType;
 
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     if (cutsceneType == ENDING)
     {
       PlayState.instance.togglePauseButton();

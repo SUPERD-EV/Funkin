@@ -134,7 +134,7 @@ class FunkinPreloader extends FlxBasePreloader
 
     // Scale assets to the screen size.
     // Desktop is always 1:1 scale, mobile needs DPI normalization for consistent positioning
-    #if mobile
+    #if (mobile || FEATURE_TOUCH_CONTROLS)
     var display = Lib.current.stage.window.display;
     var dpiScale = display.dpi / 160.0; // 160 is Android's baseline DPI
     var normalizedWidth = this._width / dpiScale;
